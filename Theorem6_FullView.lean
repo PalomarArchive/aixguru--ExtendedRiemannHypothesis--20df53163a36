@@ -23,7 +23,7 @@ def vec (a b c : ℝ) : Space := (EuclideanSpace.equiv (Fin 3) ℝ).symm ![a,b,c
 private theorem vec_congr {a b c d e f : ℝ} (ha : a=d) (hb : b=e) (hc : c=f) :
     vec a b c=vec d e f := by rw [ha,hb,hc]
 
-private theorem dot_vec (a b c d e f : ℝ) :
+theorem dot_vec (a b c d e f : ℝ) :
     inner (𝕜 := ℝ) (vec a b c) (vec d e f) = a*d + b*e + c*f := by
   simp [vec,PiLp.inner_apply,Fin.sum_univ_succ,EuclideanSpace.equiv,real_inner_comm]
   ring

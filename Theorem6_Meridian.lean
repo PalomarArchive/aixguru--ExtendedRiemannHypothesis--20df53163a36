@@ -84,14 +84,12 @@ theorem arc_from_real_chart (u : ℝ) (hc : Real.cos u≠0) :
   rw [Real.tan_eq_sin_div_cos,Real.sin_two_mul,Real.cos_two_mul]
   have h := Real.sin_sq_add_cos_sq u
   have divId : 1+(Real.sin u/Real.cos u)^2=1/Real.cos u^2 := by
-    field_simp [hc]
+    field_simp [hc] <;> nlinarith only [h]
   rw [divId]
   have H (a b c d : ℝ) (h₁ : a=c) (h₂ : b=d) : vec a 0 b=vec c 0 d := by rw [h₁,h₂]
   apply H
-  · field_simp [hc]
-    nlinarith only [h]
-  · field_simp [hc]
-    ring
+  · field_simp [hc] <;> nlinarith only [h]
+  · field_simp [hc] <;> ring
 
 theorem both_directions (θ : ℝ) :
     arc θ 1=0 ∧ arc (-θ) 1=0 ∧ arc (-θ) 0=arc θ 0 ∧ arc (-θ) 2 = -(arc θ 2) := by
@@ -100,7 +98,7 @@ theorem both_directions (θ : ℝ) :
 
 theorem arc_unit (θ : ℝ) : ‖arc θ‖=1 := by
   have H : inner (𝕜 := ℝ) (arc θ) (arc θ)=1 := by
-    simp [arc,vec,PiLp.inner_apply,Fin.sum_univ_succ,EuclideanSpace.equiv]
+    rw [arc, Wells.FullView.dot_vec]
     nlinarith only [Real.sin_sq_add_cos_sq θ]
   rw [real_inner_self_eq_norm_sq] at H
   nlinarith [norm_nonneg (arc θ)]
