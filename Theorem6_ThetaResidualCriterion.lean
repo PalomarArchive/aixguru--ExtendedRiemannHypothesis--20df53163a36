@@ -115,7 +115,7 @@ private theorem spectralTerm_summable {ι : Type*} {w : ι → ℝ} {a : ι → 
     (hw : ∀ i, 0 ≤ w i) (ha : ∀ i, ‖a i‖ ≤ 1) (hs : Summable (fun i => w i * ‖a i‖^2))
     (p : ℝ[X]) : Summable (fun i => spectralTerm (w i) (a i) p) := by
   obtain ⟨B, _, hB⟩ := evaluate_bound p
-  exact Summable.of_norm_bounded _ (hs.mul_left (B^2))
+  exact Summable.of_norm_bounded (hs.mul_left (B^2))
     (fun i => spectralTerm_bound (hw i) (hB (a i) (ha i)))
 
 /-- A nonreal mirror pair forces a negative value of the complete spectral form.

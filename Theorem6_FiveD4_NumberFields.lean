@@ -185,7 +185,8 @@ theorem reflection_energy_zero_iff (S : Finset ℂ) (w : ℂ → ℝ) (hw : ∀ 
   constructor
   · intro h p hp
     have ht := (mul_eq_zero.mp (h p hp)).resolve_left (hw p hp).ne'
-    exact (transverse_zero_iff p).mp (pow_eq_zero ht)
+    rw [pow_two, mul_eq_zero, or_self] at ht
+    exact (transverse_zero_iff p).mp ht
   · intro h p hp
     simp [(transverse_zero_iff p).mpr (h p hp)]
 

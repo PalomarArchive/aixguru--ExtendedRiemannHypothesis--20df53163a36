@@ -53,8 +53,10 @@ private theorem heatMonomial_deriv (r : ℂ) (n : ℕ) (x : ℝ) :
       (((n:ℂ)+1) * heatMonomial r n x - r * heatMonomial r (n+1) x) x := by
   have hx := hasDerivAt_id (x : ℂ)
   have hd := (hx.pow (n+1)).mul ((hx.const_mul (-r)).cexp)
-  convert hd.comp_ofReal using 1
-  simp only [heatMonomial, Nat.cast_succ, add_tsub_cancel_right, mul_one, id_eq]
+  have h := hd.comp_ofReal
+  change HasDerivAt (heatMonomial r (n+1)) _ x at h
+  convert h using 1
+  simp only [heatMonomial, Nat.cast_succ, add_tsub_cancel_right, mul_one, Pi.pow_apply, id_eq]
   ring
 
 /-- The exact Laplace integral for a complex rate in the open right half-plane. -/
@@ -93,7 +95,7 @@ private theorem summable_heatTrace {ι : Type*} {w : ι → ℝ} {r : ι → ℂ
     (hw : ∀ i, 0 ≤ w i) (hr : ∀ i, 0 < (r i).re)
     (hsum : Summable (fun i => w i / (r i).re)) {x : ℝ} (hx : 0 < x) :
     Summable (fun i => w i * (exp (-r i * x)).re) := by
-  refine Summable.of_norm_bounded _ (hsum.div_const x) (fun i => ?_)
+  refine Summable.of_norm_bounded (hsum.div_const x) (fun i => ?_)
   have hb : (r i).re*x ≤ Real.exp ((r i).re*x) := by
     linarith [Real.add_one_le_exp ((r i).re*x)]
   calc
@@ -155,7 +157,11 @@ private theorem trace_monomial {ι : Type*} [Countable ι] {w : ι → ℝ} {r :
     constructor
     · refine aestronglyMeasurable_of_tendsto_ae (atTop : Filter (Finset ι))
         (fun s => s.aestronglyMeasurable_sum fun i _ => (hi i).aestronglyMeasurable) ?_
-      exact ae_restrict_of_forall_mem measurableSet_Ioi (fun x hx => (hs x hx).of_norm.hasSum)
+       apply ae_restrict_of_forall_mem measurableSet_Ioi
+       intro x hx
+       have h : Tendsto (fun s : Finset ι => ∑ i ∈ s, f i x) atTop (𝓝 (∑' i, f i x)) :=
+         (hs x hx).of_norm.hasSum
+       simpa only [Finset.sum_apply] using h
     · rw [hasFiniteIntegral_iff_enorm]
       calc
         (∫⁻ x in Ioi 0, ‖∑' i, f i x‖ₑ) ≤ ∫⁻ x in Ioi 0, ∑' i, ‖f i x‖ₑ := by
@@ -188,7 +194,7 @@ private theorem spectrumPower_summable {ι : Type*} {w : ι → ℝ} {r : ι →
     (hw : ∀ i, 0 ≤ w i) (hr : ∀ i, 1 ≤ (r i).re)
     (hsum : Summable (fun i => w i / (r i).re)) (n : ℕ) :
     Summable (fun i => w i * ((r i)⁻¹^(n+1)).re) := by
-  refine Summable.of_norm_bounded _ hsum fun i => ?_
+  refine Summable.of_norm_bounded hsum fun i => ?_
   have hp : 0 < (r i).re := zero_lt_one.trans_le (hr i)
   have hnorm : (r i).re ≤ ‖r i‖ := le_trans (le_abs_self _) (abs_re_le_norm _)
   have hi : ‖(r i)⁻¹‖ ≤ 1 / (r i).re := by
@@ -383,7 +389,8 @@ private theorem analytic_conjugate {g : ℂ → ℂ} {q : ℂ} (hg : AnalyticAt 
   have ht : Tendsto (fun w : ℂ => conj w) (𝓝[≠] z) (𝓝[≠] (conj z)) := by
     refine tendsto_nhdsWithin_iff.mpr ⟨continuous_conj.continuousAt.tendsto.mono_left nhdsWithin_le_nhds, ?_⟩
     filter_upwards [self_mem_nhdsWithin] with w hw
-    exact fun h => hw (by simpa only [conj_conj] using congrArg (starRingEnd ℂ) h)
+    exact fun h => hw (Set.mem_singleton_iff.mpr
+      (by simpa only [conj_conj] using congrArg (starRingEnd ℂ) h))
   simpa only [Function.comp_def, map_div₀, map_sub, conj_conj] using
     (continuous_conj.continuousAt.tendsto.comp (ha.comp ht))
 
