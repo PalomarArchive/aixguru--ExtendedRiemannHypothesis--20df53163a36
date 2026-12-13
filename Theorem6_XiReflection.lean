@@ -51,7 +51,8 @@ private def M (s t : ℝ) : ℂ := (t : ℂ)^((s : ℂ)/2 - 1) * modifiedTheta t
 private theorem mint (s : ℝ) : IntegrableOn (M s) (Ioi 0) := by
   have h := ((HurwitzZeta.hurwitzEvenFEPair 0).isStrongFEPair_toStrongFEPair.hasMellin
     ((s : ℂ) / 2)).1
-  simpa only [M, MellinConvergent, WeakFEPair.toStrongFEPair, smul_eq_mul] using h
+  change IntegrableOn (fun t : ℝ => (t : ℂ) ^ ((s : ℂ) / 2 - 1) * modifiedTheta t) (Ioi 0)
+  simpa only [MellinConvergent, WeakFEPair.toStrongFEPair, smul_eq_mul] using h
 
 private theorem mreal (s t : ℝ) (ht : 0 < t) :
     (M s t).re = t^(s/2-1) * (modifiedTheta t).re := by
