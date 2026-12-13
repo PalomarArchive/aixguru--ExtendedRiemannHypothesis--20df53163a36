@@ -14,9 +14,9 @@ open Wells.Current Wells.HeightShift Wells.RadialReturn
 noncomputable section
 namespace Wells.HasseTail
 
-private def d (t : ℝ) := Real.exp (-t)
-private def r (t : ℝ) := (1-d t)/2
-private def f (t : ℝ) := d t/(1+d t)
+def d (t : ℝ) := Real.exp (-t)
+def r (t : ℝ) := (1-d t)/2
+def f (t : ℝ) := d t/(1+d t)
 /-- Full remaining kernel e^(−t)/(1+e^(−t)) times ((1−e^(−t))/2)^N. -/
 def tailKernel (N : ℕ) (t : ℝ) : ℂ := (f t*(r t)^N : ℝ)
 /-- Kernel of the finite Pascal row in equation (17). -/
@@ -88,8 +88,10 @@ private theorem term_bound {s : ℂ} (N n : ℕ) {t : ℝ} (ht : 0<t) :
   have hrle : (r t)^N ≤ 1 := pow_le_one₀ hr.le (by linarith [r_lt t])
   have hd := d_pos t
   have hn := pow_le_pow_left₀ hr.le (r_lt t).le n
+  have hrow : 0 ≤ d t / 2 * (r t) ^ (n + N) :=
+    mul_nonneg (div_nonneg hd.le (by norm_num)) (pow_nonneg hr.le _)
   rw [term,base,rowKernel,norm_mul,norm_mul,Complex.norm_real,Complex.norm_real,
-    Real.norm_eq_abs,Real.norm_eq_abs,abs_of_pos hd,abs_of_nonneg (by positivity),pow_add]
+    Real.norm_eq_abs,Real.norm_eq_abs,abs_of_pos hd,abs_of_nonneg hrow,pow_add]
   calc
     _ ≤ ‖(t:ℂ)^(s-1)‖ * (d t * ((1/2:ℝ)^n * 1)) := by
       gcongr
@@ -299,8 +301,8 @@ theorem true_eta_tail {s : ℂ} (hs : 0<s.re) (h1 : s≠1) :
   rw [hz] at he
   linear_combination he
 
-private def weight (N : ℕ) (t : ℝ) := r t ^ N / (1+d t)
-private def density (a t : ℝ) := d t*t^(a-1)/Real.Gamma a
+def weight (N : ℕ) (t : ℝ) := r t ^ N / (1+d t)
+def density (a t : ℝ) := d t*t^(a-1)/Real.Gamma a
 
 private lemma den_pos {a t : ℝ} (ha : 0<a) (ht : 0<t) : 0 < density a t :=
   div_pos (mul_pos (d_pos t) (Real.rpow_pos_of_pos ht _)) (Real.Gamma_pos_of_pos ha)
@@ -340,7 +342,7 @@ private lemma weighted_int {a : ℝ} (ha : 0<a) (N : ℕ) :
   exact mul_le_of_le_one_right (den_pos ha ht).le (weight_ctrl N ht).2
 
 theorem real_tail_integral (N : ℕ) {a : ℝ} (ha : 0<a) :
-    tail N a = ((∫ t in Ioi 0, density a t * weight N t : ℝ) : ℂ) := by
+    tail N a = ((∫ t : ℝ in Ioi 0, density a t * weight N t : ℝ) : ℂ) := by
   rw [tail,(hasse_tail N (s:=(a:ℂ)) ha).tsum_eq,mellin, Gamma_ofReal, ← integral_div,
     ← integral_complex_ofReal]
   apply setIntegral_congr_fun measurableSet_Ioi

@@ -31,7 +31,7 @@ def triangleSigns : Fin 8 → Fin 3 → ℝ :=
   ![![-1,-1,-1], ![-1,-1,1], ![-1,1,-1], ![-1,1,1],
     ![1,-1,-1], ![1,-1,1], ![1,1,-1], ![1,1,1]]
 
-private def advance : Equiv.Perm (Fin 3) where
+def advance : Equiv.Perm (Fin 3) where
   toFun i := i + 1
   invFun i := i - 1
   left_inv := by decide

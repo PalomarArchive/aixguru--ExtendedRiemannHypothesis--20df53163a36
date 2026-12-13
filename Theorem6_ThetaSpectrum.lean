@@ -387,7 +387,7 @@ private theorem analytic_conjugate {g : ℂ → ℂ} {q : ℂ} (hg : AnalyticAt 
   simpa only [Function.comp_def, map_div₀, map_sub, conj_conj] using
     (continuous_conj.continuousAt.tendsto.comp (ha.comp ht))
 
-private theorem centeredXi_reflect (q : ℂ) : Current.centeredXi (Wells.reflect q) =
+theorem centeredXi_reflect (q : ℂ) : Current.centeredXi (Wells.reflect q) =
     conj (Current.centeredXi q) := by
   rw [Wells.reflect, Current.xi_even, XiReflection.centeredXi_conj]
 
@@ -451,7 +451,7 @@ theorem mirror_pair_signed_squares {N : ℕ} (c : Fin N → ℝ) (p : Upper) :
   simp only [pow_two, Complex.mul_re, conj_re, conj_im]
   ring
 
-private def conjugateRates (r : ℂ) (b : Bool) : ℂ := if b then r else conj r
+def conjugateRates (r : ℂ) (b : Bool) : ℂ := if b then r else conj r
 
 def pairedTheta (r : ℂ) : ℝ → ℝ := heatTrace (fun _ => 1) (conjugateRates r)
 
