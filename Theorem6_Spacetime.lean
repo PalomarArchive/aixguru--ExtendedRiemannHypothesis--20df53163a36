@@ -40,7 +40,9 @@ theorem observer_derivative {angle : ℝ → ℝ} {t ω : ℝ}
     (d : ℝ) (h : HasDerivAt angle ω t) :
     HasDerivAt (observer d angle) (tangent d (angle t) ω) t := by
   have hx : HasDerivAt (fun s => -Real.cos (angle s)) (Real.sin (angle t) * ω) t := by
-    simpa using (((Real.hasDerivAt_cos (angle t)).comp t h).neg)
+    have hcos := ((Real.hasDerivAt_cos (angle t)).comp t h).neg
+    change HasDerivAt (fun s => -Real.cos (angle s)) _ t at hcos
+    simpa using hcos
   have hz : HasDerivAt (fun s => d * Real.sin (angle s)) (d * Real.cos (angle t) * ω) t := by
     simpa [mul_assoc] using (((Real.hasDerivAt_sin (angle t)).comp t h).const_mul d)
   exact (hasDerivAt_id t).prodMk ((hx.prodMk (hasDerivAt_const t (0 : ℝ))).prodMk hz)
@@ -91,8 +93,8 @@ theorem timed_crossing_at_every_upper_zero (p : Upper) (τ : ℝ) {d : ℝ} (hd 
   obtain ⟨q, hq, hcont, hstate, _, _, _⟩ := Wells.EveryCrossing.local_crossing_at_every_xi_zero p.1 hd
   let γ := fun t : ℝ => q (t - τ)
   have hclock : Tendsto (fun t : ℝ => t - τ) (𝓝 τ) (𝓝 0) := by
-    simpa using ((continuous_id.sub continuous_const).tendsto τ :
-      Tendsto (fun t : ℝ => t - τ) (𝓝 τ) (𝓝 (τ - τ)))
+    have h : Continuous (fun t : ℝ => t - τ) := by fun_prop
+    simpa only [sub_self] using h.tendsto τ
   have hval : γ τ = p.1.1 := by simpa [γ] using hq
   have heq : (fun t => event t (state (γ t))) =ᶠ[𝓝 τ] observer d (fun s => s - τ) :=
     (hclock.eventually hstate).mono fun t ht => (congrArg (event t) ht).trans (event_arc hd τ t)
@@ -119,8 +121,8 @@ theorem vertical_time_motion (p : Upper) :
   refine ⟨by simpa using h, ?_, hs⟩
   rw [(full_velocity p.1 I).deriv]
   have hsquare : ‖velocity p.1 I‖ ^ 2 = (2 / (multiplicity p.1 : ℝ)) ^ 2 := by
-    rw [← real_inner_self_eq_norm_sq, velocity]
-    simp [vec, PiLp.inner_apply, Fin.sum_univ_succ, EuclideanSpace.equiv, real_inner_comm, pow_two]
+    rw [← real_inner_self_eq_norm_sq, velocity, Wells.FullView.dot_vec]
+    simp [pow_two]
   nlinarith [norm_nonneg (velocity p.1 I)]
 
 /-- Original complex input moved along its radius by a differentiable clock. -/
@@ -311,8 +313,8 @@ theorem speed_for_any_input_direction (p : Upper) (u : ℂ) :
   have hm : 0 < (multiplicity p.1 : ℝ) := by exact_mod_cast mult_pos p.1
   have hn : 0 ≤ (2 / (multiplicity p.1 : ℝ)) * ‖u‖ := by positivity
   apply (sq_eq_sq₀ (norm_nonneg _) hn).mp
-  rw [← real_inner_self_eq_norm_sq, velocity, mul_pow, Complex.sq_norm, Complex.normSq_apply]
-  simp [vec, PiLp.inner_apply, Fin.sum_univ_succ, EuclideanSpace.equiv, real_inner_comm]
+  rw [← real_inner_self_eq_norm_sq, velocity, Wells.FullView.dot_vec, mul_pow,
+    Complex.sq_norm, Complex.normSq_apply]
   ring
 
 /-- Both paths travel one unit of actual input distance per unit time. Their
@@ -389,7 +391,9 @@ theorem mirror_vertical_speed (p : Upper) : verticalSpeed (mirrorUpper p) = vert
     simp [mirrorUpper, Wells.reflect, add_comm]
   have hneg : HasDerivAt (fun t : ℝ => -t) (-1) 0 := (hasDerivAt_id' (0 : ℝ)).neg
   have hd : HasDerivAt (fun t : ℝ => -contrast (p.1.1 + ((-t : ℝ) : ℂ))) (verticalSpeed p) 0 := by
-    simpa [Function.comp_def] using ((horizontal_contrast_slope p).comp_of_eq 0 hneg (by simp)).neg
+    have h := ((horizontal_contrast_slope p).comp_of_eq 0 hneg (by simp)).neg
+    change HasDerivAt (fun t : ℝ => -contrast (p.1.1 + ((-t : ℝ) : ℂ))) _ 0 at h
+    simpa using h
   have hh := horizontal_contrast_slope (mirrorUpper p)
   simp_rw [heq] at hh
   exact hh.unique hd
