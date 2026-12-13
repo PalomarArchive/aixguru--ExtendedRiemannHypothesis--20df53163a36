@@ -30,8 +30,8 @@ def completed (Z : ℂ → ℂ) (s : ℂ) : ℂ := factor K s * Z s
 private theorem rational_span_norm (a : 𝓞 ℚ) :
     Ideal.absNorm (Ideal.span {a}) = (Rat.ringOfIntegersEquiv a).natAbs := by
   let e := Rat.ringOfIntegersEquiv
-  let b : Basis (Fin 1) ℤ (𝓞 ℚ) :=
-    Basis.map (Basis.singleton (Fin 1) ℤ) e.toAddEquiv.toIntLinearEquiv.symm
+  let b : Module.Basis (Fin 1) ℤ (𝓞 ℚ) :=
+    (Module.Basis.singleton (Fin 1) ℤ).map e.toAddEquiv.toIntLinearEquiv.symm
   have h : algebraMap ℤ (𝓞 ℚ) (e a) = a := by
     apply e.injective
     exact map_intCast e (e a)

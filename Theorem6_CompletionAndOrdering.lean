@@ -43,9 +43,9 @@ theorem same_zeros (c : ℝ) (F : ℂ → ℂ) (s : ℂ) : rescaled c F s = 0 �
 private theorem multiplier_derivative (c : ℝ) (s : ℂ) :
     HasDerivAt (multiplier c) (multiplier c s * ((2:ℂ) * (c:ℂ) * (s-1/2))) s := by
   have hd := ((((hasDerivAt_id s).sub_const (1/2:ℂ)).pow 2).const_mul (c:ℂ)).cexp
-  unfold multiplier
+  change HasDerivAt (multiplier c) _ s at hd
   convert hd using 1
-  simp only [id_eq,Nat.cast_ofNat,Nat.reduceSub,pow_one,mul_one]
+  simp only [multiplier,Pi.pow_apply,id_eq,Nat.cast_ofNat,Nat.reduceSub,pow_one,mul_one]
   ring
 
 private theorem multiplier_analytic (c : ℝ) (s : ℂ) : AnalyticAt ℂ (multiplier c) s :=
@@ -55,8 +55,10 @@ private theorem multiplier_analytic (c : ℝ) (s : ℂ) : AnalyticAt ℂ (multip
 theorem rescaled_log_derivative {F : ℂ → ℂ} {s : ℂ} (hF : DifferentiableAt ℂ F s)
     (hne : F s ≠ 0) (c : ℝ) :
     deriv (rescaled c F) s / rescaled c F s = deriv F s / F s + (2:ℂ) * (c:ℂ) * (s-1/2) := by
-  rw [rescaled,(show rescaled c F = fun u => multiplier c u * F u from rfl),
-    ((multiplier_derivative c s).mul hF.hasDerivAt).deriv]
+  have hd := (multiplier_derivative c s).mul hF.hasDerivAt
+  change HasDerivAt (fun u => multiplier c u * F u) _ s at hd
+  change deriv (fun u => multiplier c u * F u) s / (multiplier c s * F s) = _
+  rw [hd.deriv]
   field_simp [multiplier_ne_zero c s,hne] <;> ring
 
 def currentPerAmplitude (F : ℂ → ℂ) (s : ℂ) : ℝ := outward F s / (4 * normSq (F s))
@@ -122,7 +124,7 @@ theorem xi_share_order_at_three_quarters_plus_i :
   have hcontrastNeg : contrast (rescaled c xi) s < 0 := by
     have hneg := negative_current_gives_negative_oriented_contrast hc
     by_contra! hm
-    exact hneg.not_le (mul_nonneg (sub_nonneg.mpr hl.le) hm)
+    exact (not_le_of_gt hneg) (mul_nonneg (sub_nonneg.mpr hl.le) hm)
   have hcontrastPos : 0 < contrast (rescaled d xi) s := by
     rw [outward_from_shares,mul_right_comm] at hd
     have htotal : 0 ≤ normSq (rescaled d xi s + deriv (rescaled d xi) s) +

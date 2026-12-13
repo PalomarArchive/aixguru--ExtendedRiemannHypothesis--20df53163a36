@@ -54,7 +54,8 @@ private theorem wave_derivative (s : ℂ) : HasDerivAt wave (-(Real.log 2:ℂ) *
 
 private theorem raw_derivative (c : ℝ) (s : ℂ) :
     HasDerivAt (raw c) ((Real.log 2:ℂ) * wave s / 4) s := by
-  simpa [raw] using (((wave_derivative s).const_sub (c:ℂ)).div_const 4)
+  change HasDerivAt (fun u : ℂ => ((c:ℂ) - wave u) / 4) _ s
+  simpa using (((wave_derivative s).const_sub (c:ℂ)).div_const 4)
 
 private theorem raw_current (c : ℝ) (s : ℂ) :
     current (raw c) s = Real.log 2 / 4 * (c * (wave s).re - normSq (wave s)) := by
@@ -144,7 +145,9 @@ private theorem total_decomposition_of_analytic (N : ℕ) {s : ℂ} (hleft : 0 <
 private theorem product_current {A B : ℂ → ℂ} {s : ℂ}
     (hA : DifferentiableAt ℂ A s) (hB : DifferentiableAt ℂ B s) :
     current (fun u => A u * B u) s = normSq (B s) * current A s + normSq (A s) * current B s := by
-  simp only [current,equation_12,(hA.hasDerivAt.mul hB.hasDerivAt).deriv,map_mul,
+  have hd := hA.hasDerivAt.mul hB.hasDerivAt
+  change HasDerivAt (fun u : ℂ => A u * B u) _ s at hd
+  simp only [current,equation_12,hd.deriv,map_mul,
     mul_re,mul_im,add_re,add_im,conj_re,conj_im,normSq_apply]
   ring
 
@@ -182,9 +185,18 @@ theorem head_analytic (N : ℕ) {s : ℂ} (hleft : 0 < s.re) (hright : s.re < 1)
     have hk : (k:ℂ)+1 ≠ 0 := by exact_mod_cast (Nat.succ_ne_zero k)
     exact fun z => differentiableAt_id.neg.const_cpow (Or.inl hk)
   have hr (n : ℕ) : AnalyticAt ℂ (row n) s := by
+    let summand (k : ℕ) (z : ℂ) := (-1:ℂ)^k * (n.choose k:ℂ) * mode k z
     have hf := (Finset.range (n+1)).analyticAt_sum (f := fun k z =>
       (-1:ℂ)^k * (n.choose k:ℂ) * mode k z) (c := s) (fun k _ => analyticAt_const.mul ((hm k).analyticAt s))
-    exact hf.div analyticAt_const (pow_ne_zero _ (by norm_num : (2:ℂ) ≠ 0))
+    have hrow : row n = (∑ k ∈ Finset.range (n+1), summand k) / (fun _ : ℂ => (2:ℂ)^(n+1)) := by
+      funext z
+      simp only [row,Pi.div_apply,Finset.sum_apply,summand]
+    rw [hrow]
+    exact hf.div analyticAt_const (pow_ne_zero (n+1) (by norm_num : (2:ℂ) ≠ 0))
+  have hhead : head N = completionFactor * (∑ n ∈ Finset.range N, row n) := by
+    funext z
+    simp only [head,Pi.mul_apply,Finset.sum_apply]
+  rw [hhead]
   exact (completion_on_strip hleft hright).1.mul ((Finset.range N).analyticAt_sum (f := row) (fun n _ => hr n))
 
 /-- The signed currents of the head and true tail add with their mixed products at
