@@ -273,8 +273,8 @@ theorem midpoint_iff_half_share (b : ℝ) (q : ℂ) (h : 0<total q) :
 
 theorem address_band (b : ℝ) (q : ℂ) : b-1 ≤ address b q ∧ address b q ≤ b+1 := by
   obtain ⟨hlo,hhi⟩ := bound_contrast q
-  have hl := Real.arctan_le_arctan hlo
-  have hu := Real.arctan_le_arctan hhi
+  have hl := Real.arctan_mono hlo
+  have hu := Real.arctan_mono hhi
   rw [Real.arctan_neg,Real.arctan_one] at hl
   rw [Real.arctan_one] at hu
   have h₁ := mul_le_mul_of_nonneg_left hl (by positivity : (0:ℝ)≤4/Real.pi)
