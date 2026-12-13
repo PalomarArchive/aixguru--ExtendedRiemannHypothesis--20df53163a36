@@ -246,10 +246,10 @@ theorem field_reflection_iff_extendedRH :
   forall_congr' fun Z => imp_congr_right fun _ => reflection_criterion_iff Z
 
 /-- A compact subset away from the pole contains only finitely many zeros. -/
-private theorem finite_window_zeros {Z : ℂ → ℂ} (hZ : IsContinuation K Z) {W : Set ℂ}
+theorem finite_window_zeros {Z : ℂ → ℂ} (hZ : IsContinuation K Z) {W : Set ℂ}
     (hc : IsCompact W) (hp : (1 : ℂ) ∉ W) : (W ∩ {s | Z s = 0}).Finite := by
   let A := W ∩ {s | Z s = 0}
-  have hA : IsClosed A ∧ DiscreteTopology A := by
+  have hA : IsClosed A ∧ IsDiscrete A := by
     apply isClosed_and_discrete_iff.mpr
     intro s
     apply disjoint_principal_right.mpr
@@ -267,7 +267,7 @@ private theorem finite_window_zeros {Z : ℂ → ℂ} (hZ : IsContinuation K Z) 
 /-- The height window is closed on both axes, including at T = 0. -/
 def window (δ T : ℝ) : Set ℂ := Icc δ (1-δ) ×ℂ Icc (-T) T
 
-private theorem window_avoids_pole {δ : ℝ} (hδ : 0 < δ) (T : ℝ) : (1 : ℂ) ∉ window δ T := by
+theorem window_avoids_pole {δ : ℝ} (hδ : 0 < δ) (T : ℝ) : (1 : ℂ) ∉ window δ T := by
   intro h
   have hright : (1 : ℂ).re ≤ 1-δ := h.1.2
   simp only [one_re] at hright

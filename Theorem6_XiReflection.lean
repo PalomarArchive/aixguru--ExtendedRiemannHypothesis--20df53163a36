@@ -33,7 +33,9 @@ private theorem kernel_nonneg {t : ℝ} (ht : 0 < t) : 0 ≤ (modifiedTheta t).r
   have upper (u : ℝ) (hu : 1 < u) : 0 ≤ (modifiedTheta u).re := by
     rw [kernel_upper hu, ofReal_re]
     have hs := HurwitzZeta.hasSum_int_evenKernel₀ 0 (zero_lt_one.trans hu)
-    have h := tsum_nonneg (fun n : ℤ => show 0 ≤ (if (n : ℝ) + 0 = 0 then 0 else Real.exp (-Real.pi * (n + (0:ℝ))^2 * u)) from by split_ifs <;> positivity)
+    have h : 0 ≤ ∑' n : ℤ,
+        if (n : ℝ) + 0 = 0 then 0 else Real.exp (-Real.pi * (n + (0:ℝ))^2 * u) :=
+      tsum_nonneg fun n => by split_ifs <;> positivity
     rw [hs.tsum_eq] at h
     simpa using h
   rcases lt_trichotomy t 1 with h | rfl | h
@@ -46,8 +48,10 @@ private theorem kernel_nonneg {t : ℝ} (ht : 0 < t) : 0 ≤ (modifiedTheta t).r
 
 private def M (s t : ℝ) : ℂ := (t : ℂ)^((s : ℂ)/2 - 1) * modifiedTheta t
 
-private theorem mint (s : ℝ) : IntegrableOn (M s) (Ioi 0) :=
-  ((HurwitzZeta.hurwitzEvenFEPair 0).toStrongFEPair.hasMellin ((s:ℂ)/2)).1
+private theorem mint (s : ℝ) : IntegrableOn (M s) (Ioi 0) := by
+  have h := ((HurwitzZeta.hurwitzEvenFEPair 0).isStrongFEPair_toStrongFEPair.hasMellin
+    ((s : ℂ) / 2)).1
+  simpa only [M, MellinConvergent, WeakFEPair.toStrongFEPair, smul_eq_mul] using h
 
 private theorem mreal (s t : ℝ) (ht : 0 < t) :
     (M s t).re = t^(s/2-1) * (modifiedTheta t).re := by
@@ -138,10 +142,10 @@ theorem centeredXi_conj (q : ℂ) : centeredXi (conj q) = conj (centeredXi q) :=
   rw [he, regularized_conj]
   simp [map_ofNat]
 
-private theorem finite_reps (T : ℝ) :
+theorem finite_reps (T : ℝ) :
     {q : ℂ | centeredXi q = 0 ∧ 0 ≤ q.re ∧ 0 < q.im ∧ q.im ≤ T}.Finite := by
   let Z := {q : ℂ | centeredXi q = 0}
-  have hZ : IsClosed Z ∧ DiscreteTopology Z := by
+  have hZ : IsClosed Z ∧ IsDiscrete Z := by
     apply isClosed_and_discrete_iff.mpr
     intro p
     apply disjoint_principal_right.mpr
@@ -152,7 +156,8 @@ private theorem finite_reps (T : ℝ) :
     norm_num [centeredXi, xi] at hu
   let B := Metric.closedBall (0 : ℂ) (1+T)
   have hb : IsCompact (B ∩ Z) := (isCompact_closedBall (0:ℂ) (1+T)).inter_right hZ.1
-  apply (hb.finite (DiscreteTopology.of_subset hZ.2 inter_subset_right)).subset
+  have hd : IsDiscrete (B ∩ Z) := ⟨DiscreteTopology.of_subset hZ.2.to_subtype inter_subset_right⟩
+  apply (hb.finite hd).subset
   intro q hq
   refine ⟨?_, hq.1⟩
   have hr := xi_right_bound q hq.1
@@ -223,7 +228,7 @@ theorem energy_mono : Monotone energy := by
 
 theorem energy_zero : energy 0 = 0 := by
   have hh : representatives 0 = ∅ := by
-    apply Finset.eq_empty_iff_forall_not_mem.mpr
+    apply Finset.eq_empty_of_forall_notMem
     intro q h
     obtain ⟨_,_,hy,hy0⟩ := (mem_representatives q 0).mp h
     linarith
@@ -401,7 +406,7 @@ theorem absolute_mass_floor (σ : ℝ) (hs : σ ∈ Icc 0 1) :
     apply mul_le_mul (by simpa only [one_div] using hw) hK (Real.exp_pos _).le (Real.rpow_nonneg ht0.le _)
   have h1 := setIntegral_ge_of_const_le (μ := volume) measurableSet_Ioc
     (by simp [Real.volume_Ioc]) hlower (hg.mono_set hsub)
-  rw [Real.volume_real_Ioc_of_le (by norm_num), show (2:ℝ)-1=1 by norm_num, mul_one] at h1
+  rw [Real.volume_real_Ioc_of_le (by norm_num), show (2:ℝ)-1=1 by norm_num, one_smul] at h1
   have he : ∀ᵐ t : ℝ ∂volume.restrict (Ioi 0), 0 ≤ g t := by
     filter_upwards [ae_restrict_mem (μ := volume) measurableSet_Ioi] with t ht
     exact hnon _ ht
