@@ -170,7 +170,6 @@ private theorem root_derivative_at_zeta_zero (N : ℕ) (sign : ℝ)
   have hx : p.1.1.re = ρ.re - 1 / 2 := by simp [hp, sub_re]
   have hy' : p.1.1.im = ρ.im := by simp [hp]
   have hm : (multiplicity p.1 : ℝ) = completedMultiplicity ρ hz hy := rfl
-  dsimp only [v]
   rw [div_ofReal_im, div_ofReal_re, hx, hy', hm, hp]
   ring
 
@@ -179,9 +178,10 @@ theorem both_rates_at_same_zeta_zero (N : ℕ) (ρ : ℂ) (hz : riemannZeta ρ =
     HasDerivAt (readings N ρ)
       (2 * (ρ.im + (ρ.re - 1 / 2)) / ((completedMultiplicity ρ hz hy : ℝ) * ‖ρ - 1 / 2‖),
        2 * (ρ.im - (ρ.re - 1 / 2)) / ((completedMultiplicity ρ hz hy : ℝ) * ‖ρ - 1 / 2‖)) 0 := by
-  simpa only [readings, one_mul, neg_one_mul, sub_eq_add_neg] using
-    (root_derivative_at_zeta_zero N 1 ρ hz hy).prodMk
+  have h := (root_derivative_at_zeta_zero N 1 ρ hz hy).prodMk
       (root_derivative_at_zeta_zero N (-1) ρ hz hy)
+  change HasDerivAt (readings N ρ) _ 0 at h
+  simpa only [one_mul, neg_one_mul, sub_eq_add_neg] using h
 
 theorem both_phase_share_rates_at_same_zero (N : ℕ) (ρ : ℂ) (hz : riemannZeta ρ = 0) (hy : 0 < ρ.im) :
     let a := (ρ.re - 1 / 2) / ((completedMultiplicity ρ hz hy : ℝ) * ‖ρ - 1 / 2‖)
@@ -194,7 +194,7 @@ theorem both_phase_share_rates_at_same_zero (N : ℕ) (ρ : ℂ) (hz : riemannZe
     have hm := root_derivative_at_zeta_zero N (-1) ρ hz hy
     convert (hp.sub hm).div_const 2 using 1
     · funext t
-      simp only [z, rootReading]
+      simp only [z, rootReading, Pi.sub_apply]
       ring
     · dsimp only [x, den]
       ring
@@ -202,10 +202,11 @@ theorem both_phase_share_rates_at_same_zero (N : ℕ) (ρ : ℂ) (hz : riemannZe
   have h₆ := (hd.neg.const_add 1).div_const 2
   have hscale : (2 * x / den) / 2 = x / den := by ring
   have hneg : -(2 * x / den) / 2 = -(x / den) := by ring
-  change HasDerivAt (phaseShares N ρ) (x / den, -(x / den)) 0
+  change HasDerivAt (fun t => ((1 + z t) / 2, (1 - z t) / 2)) (x / den, -(x / den)) 0
   have hpair := h₂.prodMk h₆
   rw [hscale, hneg] at hpair
-  simpa only [phaseShares, z, sub_eq_add_neg] using hpair
+  change HasDerivAt (fun t => ((1 + z t) / 2, (1 + -z t) / 2)) _ 0 at hpair
+  simpa only [sub_eq_add_neg] using hpair
 
 theorem rates_independent_of_depth (N M : ℕ) (ρ : ℂ) (hz : riemannZeta ρ = 0) (hy : 0 < ρ.im) :
     rates N ρ = rates M ρ := by
