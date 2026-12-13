@@ -166,10 +166,12 @@ private theorem root_derivative_at_zeta_zero (N : ℕ) (sign : ℝ)
     simpa [centeredRay, hp] using (hc.continuousAt (x := (0 : ℝ))).tendsto
   have heq := (rootReading_local N sign p).comp_tendsto hpath
   have hd := h.congr_of_eventuallyEq heq
+  change HasDerivAt (fun t : ℝ => rootReading N sign (centeredRay ρ t)) _ 0 at hd
   convert hd using 1
   have hx : p.1.1.re = ρ.re - 1 / 2 := by simp [hp, sub_re]
   have hy' : p.1.1.im = ρ.im := by simp [hp]
   have hm : (multiplicity p.1 : ℝ) = completedMultiplicity ρ hz hy := rfl
+  try dsimp only [v]
   rw [div_ofReal_im, div_ofReal_re, hx, hy', hm, hp]
   ring
 
