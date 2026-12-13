@@ -38,7 +38,9 @@ theorem velocity_at_every_crossing {d θ : ℝ} (hd : d = 1 ∨ d = -1)
     |d * Real.cos θ| = 1 := by
   have hs : Real.sin θ = 0 := Real.sin_eq_zero_iff.mpr ((crossing_angles hd θ).mp hz)
   have hc : HasDerivAt (fun t => -Real.cos t) 0 θ := by
-    simpa [hs] using (Real.hasDerivAt_cos θ).neg
+    have h := (Real.hasDerivAt_cos θ).neg
+    change HasDerivAt (fun t => -Real.cos t) _ θ at h
+    simpa [hs] using h
   constructor
   · simpa only [(coordinates hd _).1] using hc.prodMk (hasDerivAt_const θ (0 : ℝ))
   constructor
@@ -59,8 +61,8 @@ theorem local_crossing_at_every_xi_zero (p : Zero) {d : ℝ} (hd : d = 1 ∨ d =
         (state (q t) 2 < 0 ↔ d * t < 0)) := by
   obtain ⟨f, hf, hdf, hstate⟩ := angular_lift p
   have ht : Tendsto (fun t : ℝ => d * t) (𝓝 0) (𝓝 0) := by
-    simpa using ((continuous_const.mul continuous_id).tendsto (0 : ℝ) :
-      Tendsto (fun t : ℝ => d * t) (𝓝 0) (𝓝 (d * 0)))
+    have h : Continuous (fun t : ℝ => d * t) := by fun_prop
+    simpa only [mul_zero] using h.tendsto 0
   have heq := ht.eventually hstate
   have hzero : arc (d * 0) 2 = 0 := by rw [(coordinates hd 0).2]; simp
   obtain ⟨hxy, hz, _⟩ := velocity_at_every_crossing hd hzero
