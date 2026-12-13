@@ -67,8 +67,8 @@ private def coeff (B : ℂ → ℂ) (q₀ : ℂ) (n : ℕ) (h : ℝ) : ℝ :=
 
 private theorem horizontal_limit (q₀ : ℂ) :
     Tendsto (fun h : ℝ => q₀ + (h : ℂ)) (𝓝 0) (𝓝 q₀) := by
-  simpa [ContinuousAt] using (continuous_const.add continuous_ofReal :
-    Continuous (fun h : ℝ => q₀ + (h : ℂ))).continuousAt (x := 0)
+  have h : Continuous (fun h : ℝ => q₀ + (h : ℂ)) := by fun_prop
+  simpa only [ContinuousAt, ofReal_zero, add_zero] using h.continuousAt (x := 0)
 
 private theorem coeff_diff (B : ℂ → ℂ) (q₀ : ℂ) (n : ℕ) (hB : AnalyticAt ℂ B q₀) :
     DifferentiableAt ℝ (coeff B q₀ n) 0 := by
@@ -98,6 +98,7 @@ private theorem current_factor {F B : ℂ → ℂ} {q₀ : ℂ} {n : ℕ}
     rw [hz]
     have hsub : HasDerivAt (fun x : ℂ => x - q₀) 1 z := (hasDerivAt_id z).sub_const q₀
     have hd := (hsub.pow (n + 1)).mul ha.differentiableAt.hasDerivAt
+    change HasDerivAt (fun x : ℂ => (x - q₀) ^ (n + 1) * B x) _ z at hd
     simpa [Nat.cast_add, add_comm, mul_comm, mul_left_comm, mul_assoc] using hd.deriv
   filter_upwards [(horizontal_limit q₀).eventually hfac, (horizontal_limit q₀).eventually H]
     with h hf hd

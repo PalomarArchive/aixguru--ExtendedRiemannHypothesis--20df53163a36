@@ -76,8 +76,14 @@ theorem locally_uniform_product {ι : Type*} (γ : ι → ℝ) (m : ι → ℕ)
     TendstoLocallyUniformlyOn (partialProd γ m) (pairedProd γ m) atTop univ := by
   have ha : Summable (fun i => (m i : ℝ) * ‖((γ i : ℂ)^2)⁻¹‖) := by
     simpa only [norm_inv, norm_pow, norm_real, Real.norm_eq_abs, sq_abs, div_eq_mul_inv] using hs
-  simpa only [quadraticPartial, quadraticProduct, partialProd, pairedProd, factor, div_eq_mul_inv]
-    using locally_uniform_quadratic_product (fun i => ((γ i : ℂ)^2)⁻¹) m ha
+  have hpartial : partialProd γ m = quadraticPartial (fun i => ((γ i : ℂ)^2)⁻¹) m := by
+    funext s z
+    simp only [quadraticPartial, partialProd, factor, div_eq_mul_inv]
+  have hpaired : pairedProd γ m = quadraticProduct (fun i => ((γ i : ℂ)^2)⁻¹) m := by
+    funext z
+    simp only [quadraticProduct, pairedProd, factor, div_eq_mul_inv]
+  rw [hpartial, hpaired]
+  exact locally_uniform_quadratic_product (fun i => ((γ i : ℂ)^2)⁻¹) m ha
 
 private theorem root_ne (q : ℂ) (hq : 0 < q.re) (γ : ℝ) :
     q - (γ : ℂ) * I ≠ 0 ∧ q + (γ : ℂ) * I ≠ 0 := by
@@ -94,6 +100,16 @@ private theorem factor_diff (γ : ℝ) : Differentiable ℂ (factor γ) := by
   unfold factor
   fun_prop
 
+private theorem partialProd_eq_prod {ι : Type*} (γ : ι → ℝ) (m : ι → ℕ)
+    (s : Finset ι) : partialProd γ m s = ∏ i ∈ s, factor (γ i) ^ m i := by
+  funext z
+  simp only [partialProd, Finset.prod_apply, Pi.pow_apply]
+
+private theorem partialProd_diff {ι : Type*} (γ : ι → ℝ) (m : ι → ℕ)
+    (s : Finset ι) : DifferentiableOn ℂ (partialProd γ m s) univ := by
+  rw [partialProd_eq_prod]
+  exact (Differentiable.finsetProd fun i _ => (factor_diff (γ i)).pow (m i)).differentiableOn
+
 private theorem factor_logderiv (q : ℂ) (hq : 0 < q.re) (γ : ℝ) (hg : γ ≠ 0) :
     logDeriv (factor γ) q = 1 / (q - (γ : ℂ)*I) + 1 / (q + (γ : ℂ)*I) := by
   let a : ℂ := (γ : ℂ)*I
@@ -103,6 +119,7 @@ private theorem factor_logderiv (q : ℂ) (hq : 0 < q.re) (γ : ℝ) (hg : γ �
     funext z
     rw [factor_split γ hg, div_eq_mul_inv]
   rw [he, logDeriv_mul_const _ _ (inv_ne_zero hn)]
+  change logDeriv ((fun z : ℂ => z-a) * fun z : ℂ => z+a) q = _
   rw [logDeriv_mul (f := fun z => z-a) (g := fun z => z+a) q hr.1 hr.2
     (by fun_prop) (by fun_prop)]
   simp [logDeriv_apply, a]
@@ -126,8 +143,7 @@ theorem equation_33_of_32 {ι : Type*} (γ : ι → ℝ) (m : ι → ℕ)
   have hP : pairedProd γ m q ≠ 0 := fun h => hF (by rw [h32, h, mul_zero])
   have hloc := locally_uniform_product γ m hs
   have hd : ∀ᶠ s in (atTop : Filter (Finset ι)), DifferentiableOn ℂ (partialProd γ m s) univ :=
-    Eventually.of_forall fun s => (Differentiable.finset_prod fun i _ =>
-      (factor_diff (γ i)).pow (m i)).differentiableOn
+    Eventually.of_forall (partialProd_diff γ m)
   have hder := (hloc.deriv hd isOpen_univ).tendsto_at (mem_univ q)
   have hquot := hder.div (hloc.tendsto_at (mem_univ q)) hP
   have hsum : HasSum (fun i => (m i : ℂ) *
@@ -135,12 +151,13 @@ theorem equation_33_of_32 {ι : Type*} (γ : ι → ℝ) (m : ι → ℕ)
     apply hquot.congr'
     filter_upwards with s
     change logDeriv (partialProd γ m s) q = _
-    change logDeriv (fun z => ∏ i ∈ s, factor (γ i) z ^ m i) q = _
-    rw [logDeriv_prod]
+    rw [partialProd_eq_prod, logDeriv_prod]
     · apply Finset.sum_congr rfl
       intro i _
+      change logDeriv (fun z => factor (γ i) z ^ m i) q = _
       rw [logDeriv_fun_pow (factor_diff _ q), factor_logderiv q hq _ (hg i).ne']
     · intro i _
+      change factor (γ i) q ^ m i ≠ 0
       rw [factor_split _ (hg i).ne']
       exact pow_ne_zero _ (div_ne_zero (mul_ne_zero (root_ne q hq _).1 (root_ne q hq _).2)
         (pow_ne_zero _ (ofReal_ne_zero.mpr (hg i).ne')))
@@ -181,6 +198,7 @@ private theorem deriv_even_zero (f : ℂ → ℂ) (hf : DifferentiableAt ℂ f 0
   have H : HasDerivAt (fun z : ℂ => f (-z)) (deriv f 0 * (-1)) 0 := by
     have h := (show HasDerivAt f (deriv f 0) (-(0 : ℂ)) by simpa using hf.hasDerivAt).comp 0
       (hasDerivAt_id 0).neg
+    change HasDerivAt (fun z : ℂ => f (-z)) _ 0 at h
     simpa using h
   rw [funext he] at H
   have h := H.unique hf.hasDerivAt
@@ -239,8 +257,7 @@ theorem equation_32 {ι : Type*} {F : ℂ → ℂ} (H : HadamardData F ι)
   have hc : F 0 = H.c := by simpa [P0] using hfactor 0
   have L := locally_uniform_product γ H.mult (axial_sum H hline)
   have hds : ∀ᶠ s in (atTop : Filter (Finset ι)), DifferentiableOn ℂ
-      (partialProd γ H.mult s) univ := Eventually.of_forall fun s =>
-    (Differentiable.finset_prod fun i _ => (factor_diff (γ i)).pow (H.mult i)).differentiableOn
+      (partialProd γ H.mult s) univ := Eventually.of_forall (partialProd_diff γ H.mult)
   have hdp : DifferentiableAt ℂ P 0 :=
     (L.differentiableOn hds isOpen_univ).differentiableAt (by simp)
   have hpder : HasDerivAt P 0 0 :=
@@ -249,7 +266,9 @@ theorem equation_32 {ι : Type*} {F : ℂ → ℂ} (H : HadamardData F ι)
     simpa using ((hasDerivAt_id (0 : ℂ)).const_mul H.slope).cexp
   have hd : HasDerivAt F (H.c * H.slope) 0 := by
     have hprod : HasDerivAt (fun z => H.c * exp (H.slope*z) * P z) (H.c * H.slope) 0 := by
-      simpa [P0] using (hexp.const_mul H.c).mul hpder
+      have hmul := (hexp.const_mul H.c).mul hpder
+      change HasDerivAt (fun z => H.c * exp (H.slope*z) * P z) _ 0 at hmul
+      simpa [P0] using hmul
     exact hprod.congr_of_eventuallyEq (Eventually.of_forall hfactor)
   have hb : H.slope = 0 := (mul_eq_zero.mp
     (hd.deriv.symm.trans (deriv_even_zero F hd.differentiableAt he))).resolve_left H.c_ne

@@ -153,8 +153,9 @@ theorem linear_reflection (x c : ℝ) : linearReflection x c = x^2/6-c*x+c^2 := 
     have H := ((((ht.pow 3).const_mul (-(x^2/3))).add ((ht.pow 2).const_mul (x^2/2))).add
       (ht.const_mul (c^2-c*x)))
     convert H using 1
-    simp [linearAppell]
-    ring
+    · funext y
+      simp only [F, Pi.add_apply, Pi.pow_apply, id_eq]
+    · norm_num [linearAppell] <;> ring
   have hint : IntervalIntegrable (fun t => linearAppell x c t * linearAppell x c (1-t)) volume 0 1 := by
     have hc : Continuous (fun t => linearAppell x c t * linearAppell x c (1-t)) := by
       unfold linearAppell
@@ -317,8 +318,7 @@ theorem exp_weighted_reflection {N : ℕ} (c : Fin N → ℝ) {rate : ℝ} (hrat
   change (∫ x : ℝ in Ioi 0, (c i*c j / ((i.val+j.val+1) !:ℝ)) * (x^(i.val+j.val+1)*Real.exp (-(rate*x)))) = _
   rw [integral_const_mul,exp_monomial_integral hrate, pow_add (1/rate) (i.val+j.val+1) 1,
     pow_add (1/rate) (i.val+j.val) 1,pow_add (1/rate) i.val j.val]
-  field_simp [show ((i.val+j.val+1) !:ℝ) ≠ 0 by positivity]
-  ring
+  field_simp [show ((i.val+j.val+1) !:ℝ) ≠ 0 by positivity] <;> ring
 
 /-- A nonzero polynomial with a positive real root has a strictly negative
 reflected profile somewhere on the positive scale axis. -/
