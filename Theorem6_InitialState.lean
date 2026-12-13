@@ -80,15 +80,18 @@ private theorem finite_zero_share_limit {F B : ℂ → ℂ} {p : ℂ} {n : ℕ}
       (𝓝[≠] 0) (𝓝 (1/(n+1 : ℝ))) := by
   let z (h : ℝ) := p + (h : ℂ)
   have hz : Tendsto z (𝓝 0) (𝓝 p) := by
-    simpa [z, ContinuousAt] using (continuous_const.add continuous_ofReal :
-      Continuous (fun h : ℝ => p + (h : ℂ))).continuousAt (x := 0)
+    have h : Continuous z := by
+      unfold z
+      fun_prop
+    simpa only [ContinuousAt, z, ofReal_zero, add_zero] using h.continuousAt (x := 0)
   have hdz : ∀ᶠ w in 𝓝 p, deriv F w =
       (n+1 : ℂ)*(w-p)^n*B w + (w-p)^(n+1)*deriv B w := by
     filter_upwards [heq.deriv, hB.eventually_analyticAt] with w hw ha
     rw [hw]
     have hi : HasDerivAt (fun u : ℂ => u-p) 1 w := (hasDerivAt_id w).sub_const p
-    simpa [Nat.cast_add, add_comm, mul_comm, mul_left_comm, mul_assoc] using
-      ((hi.pow (n+1)).mul ha.differentiableAt.hasDerivAt).deriv
+    have hd := (hi.pow (n + 1)).mul ha.differentiableAt.hasDerivAt
+    change HasDerivAt (fun u : ℂ => (u-p)^(n+1) * B u) _ w at hd
+    simpa [Nat.cast_add, add_comm, mul_comm, mul_left_comm, mul_assoc] using hd.deriv
   let c (h : ℝ) := (n+1 : ℂ)*B (z h) + (h : ℂ)*deriv B (z h)
   let R (h : ℝ) := B (z h) / c h
   have hval := hB.continuousAt.tendsto.comp hz
@@ -100,8 +103,11 @@ private theorem finite_zero_share_limit {F B : ℂ → ℂ} {p : ℂ} {n : ℕ}
   have hn : (n+1 : ℂ) ≠ 0 := by exact_mod_cast Nat.succ_ne_zero n
   have hcp := mul_ne_zero hn hb
   have hR : Tendsto R (𝓝 0) (𝓝 (1/(n+1 : ℂ))) := by
-    convert hval.div hc hcp using 2
-    field_simp
+    have hr : B p / ((n+1 : ℂ) * B p) = 1/(n+1 : ℂ) := by
+      field_simp [hn, hb]
+    have hd := hval.div hc hcp
+    change Tendsto R (𝓝 0) (𝓝 (B p / ((n+1 : ℂ) * B p))) at hd
+    rwa [hr] at hd
   have hsmall := hcoe.mul hR
   have hlim : Tendsto (fun h => (R h).re / (1 + normSq ((h : ℂ)*R h)))
       (𝓝 0) (𝓝 (1/(n+1 : ℝ))) := by
@@ -110,8 +116,11 @@ private theorem finite_zero_share_limit {F B : ℂ → ℂ} {p : ℂ} {n : ℕ}
     have hre : ((1/(n+1 : ℂ))).re = 1/(n+1 : ℝ) := by
       have he : (↑(1/(n+1 : ℝ)) : ℂ) = 1/(n+1 : ℂ) := by push_cast; rfl
       rw [← he, ofReal_re]
-    simpa only [hre, add_zero, div_one] using ((continuous_re.tendsto _).comp hR).div
+    have hratio := ((continuous_re.tendsto _).comp hR).div
       (tendsto_const_nhds.add hss) (by norm_num : (1:ℝ)+0 ≠ 0)
+    change Tendsto (fun h => (R h).re / (1 + normSq ((h : ℂ)*R h)))
+      (𝓝 0) (𝓝 ((1/(n+1 : ℂ)).re / (1 + 0))) at hratio
+    simpa only [hre, add_zero, div_one] using hratio
   apply (hlim.mono_left nhdsWithin_le_nhds).congr'
   filter_upwards [(hz.eventually heq).filter_mono nhdsWithin_le_nhds,
     (hz.eventually hdz).filter_mono nhdsWithin_le_nhds,
@@ -124,8 +133,7 @@ private theorem finite_zero_share_limit {F B : ℂ → ℂ} {p : ℂ} {n : ℕ}
   have hratio : F (z h)/deriv F (z h) = (h : ℂ)*R h := by
     rw [hF, hs, hfd, pow_succ]
     dsimp only [R]
-    field_simp
-    ring
+    field_simp <;> ring
   change _ = (phaseTwo (F (z h)) (deriv F (z h)) - 1/2)/h
   rw [share_centered _ _ (hfd ▸ mul_ne_zero hp hcn), hratio, re_ofReal_mul]
   rw [mul_div_assoc h, mul_div_cancel_left₀ _ hne]

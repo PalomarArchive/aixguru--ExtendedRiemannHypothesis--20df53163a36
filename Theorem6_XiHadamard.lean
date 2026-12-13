@@ -136,7 +136,7 @@ theorem xi_paired_product_without_confinement (hprod : ClassicalXiProduct)
     have hp : HasProd (fun p : Upper => (1-(z/p.1.1)^2)^multiplicity p.1)
         (centeredXi z / (centeredXi 0 * exp (H.slope*z))) := (H.expansion z).prod_fiberwise fun p => by
       convert hasProd_fintype (fun k : Bool =>
-        genusOne (if k then -(z/p.1.1) else z/p.1.1)^multiplicity p.1) using 1
+         genusOne (if k then -(z/p.1.1) else z/p.1.1)^multiplicity p.1) using 1 <;> try rfl
       simp only [Fintype.prod_bool, Bool.false_eq_true, ↓reduceIte]
       rw [← mul_pow, mul_comm (genusOne _), cancel_exponentials]
     exact ((eq_div_iff (mul_ne_zero h0 (Complex.exp_ne_zero _))).mp hp.tprod_eq).symm.trans
@@ -201,7 +201,7 @@ theorem xi_two : xi 2 = (Real.pi : ℂ) / 6 := by
 private theorem exists_upper (hprod : ClassicalXiProduct) (hRH : RiemannHypothesis) :
     Nonempty Upper := by
   by_contra! hempty
-  letI : IsEmpty Upper := ⟨fun p => hempty ⟨p⟩⟩
+  letI : IsEmpty Upper := hempty
   have hconst (z : ℂ) : centeredXi z = centeredXi 0 := by
     simpa [pairedProd] using xi_equation_32 hprod hRH z
   have heq := (hconst (3/2)).trans (hconst (1/2)).symm
