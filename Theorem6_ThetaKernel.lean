@@ -72,19 +72,25 @@ private theorem xi_logarithmic_derivative_sum (hprod : ClassicalXiProduct) (q : 
     XiReflection.centeredXi_real_ne_zero q (by rw [hfac, h, mul_zero])
   have hl := locally_uniform_quadratic_product coefficient m (coefficient_summable hprod)
   have hd (p : Upper) : Differentiable ℂ (fun z : ℂ => 1 + z^2 * coefficient p) := by fun_prop
+  have hpointwise (s : Finset Upper) : quadraticPartial coefficient m s =
+      ∏ i ∈ s, (fun z : ℂ => 1 + z^2 * coefficient i) ^ m i := by
+    funext z
+    simp only [quadraticPartial, Finset.prod_apply, Pi.pow_apply]
   have hdiff : ∀ᶠ s in (atTop : Filter (Finset Upper)), DifferentiableOn ℂ
-      (quadraticPartial coefficient m s) univ := Eventually.of_forall fun s =>
-    (Differentiable.finset_prod fun i _ => (hd i).pow (m i)).differentiableOn
+      (quadraticPartial coefficient m s) univ := Eventually.of_forall fun s => by
+    rw [hpointwise]
+    exact (Differentiable.finsetProd fun i _ => (hd i).pow (m i)).differentiableOn
   have hquo := ((hl.deriv hdiff isOpen_univ).tendsto_at (mem_univ (q:ℂ))).div
     (hl.tendsto_at (mem_univ (q:ℂ))) hP
   have hsum : HasSum (fun p : Upper => (multiplicity p.1 : ℂ) *
       (2*(q:ℂ) / (divisorRate p + (q:ℂ)^2))) (logDeriv P (q:ℂ)) := by
     apply hquo.congr'
     filter_upwards with s
-    change logDeriv (fun z : ℂ => ∏ i ∈ s, (1+z^2 * coefficient i)^m i) (q:ℂ) = _
-    rw [logDeriv_prod]
+    change logDeriv (quadraticPartial coefficient m s) (q:ℂ) = _
+    rw [hpointwise, logDeriv_prod]
     · apply Finset.sum_congr rfl
       intro i _
+      change logDeriv (fun z : ℂ => (1 + z^2 * coefficient i) ^ m i) (q:ℂ) = _
       rw [logDeriv_fun_pow (hd i _), factor_logderiv i q]
     · exact fun i _ => pow_ne_zero _ (factor_ne_zero i q)
     · exact fun i _ => ((hd i).pow (m i)).differentiableAt
@@ -107,7 +113,8 @@ theorem xiTheta_is_canonical_kernel (hprod : ClassicalXiProduct) {q : ℝ} (hq :
   funext p
   have he : (multiplicity p.1 : ℂ) * (2*(q:ℂ) / (divisorRate p+(q:ℂ)^2)) / (2*(q:ℂ)) =
       (multiplicity p.1 : ℂ) * (divisorRate p+(q:ℂ)^2)⁻¹ := by
-    field_simp [hq0, shiftedRate_ne_zero p q] <;> ring
+     have hq' : (q : ℂ) ≠ 0 := ofReal_ne_zero.mpr hq.ne'
+     field_simp [hq0, hq', shiftedRate_ne_zero p q] <;> ring
   rw [he, ← Complex.ofReal_pow, ← Complex.re_ofReal_mul]
   norm_cast
 

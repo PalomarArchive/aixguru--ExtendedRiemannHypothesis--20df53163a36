@@ -133,6 +133,9 @@ theorem positive_current_iff_RH (hprod : ClassicalXiProduct) :
 theorem all_residual_strict_order_iff_RH [Infinite Upper]
     (hsum : Summable (fun q : Zero => (multiplicity q : ℝ) / ‖q.1‖^2)) :
     (∀ p : ℝ[X], p ≠ 0 → (xiResidualEnergies p).2 < (xiResidualEnergies p).1) ↔ RiemannHypothesis := by
+  letI : Infinite Wells.XiHadamard.Upper := by
+    change Infinite Upper
+    infer_instance
   exact Wells.ThetaResidualCriterion.all_residual_strict_order_iff_RH hsum
 
 /-- The equal-rate criterion for the extended Riemann hypothesis of a number field. -/

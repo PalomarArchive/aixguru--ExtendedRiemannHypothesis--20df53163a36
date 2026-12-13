@@ -109,7 +109,8 @@ theorem equal_shares_of_zero_current {F : ℂ → ℂ} {s : ℂ} (h : current F 
   · rw [phase_shares_are_energy_ratios _ _ hp]
     change (a/(a+b),b/(a+b)) = (1/2,1/2)
     rw [hab] at hp ⊢
-    apply Prod.ext <;> dsimp only <;> field_simp [hp.ne'] <;> ring
+    have hb : b ≠ 0 := by linarith only [hp]
+    apply Prod.ext <;> dsimp only <;> field_simp [hp.ne', hb] <;> ring
   · have h₁ : a = 0 := by linarith [show 0 ≤ a from normSq_nonneg _]
     have h₂ : b = 0 := hab.symm.trans h₁
     have ha := normSq_eq_zero.mp h₁
