@@ -29,7 +29,7 @@ def containingSections (axes : Finset Axis) : Finset Axis := Finset.univ \ axes
 theorem containing_sections_card (axes : Finset Axis) :
     (containingSections axes).card = 5 - axes.card := by
   unfold containingSections
-  rw [Finset.card_sdiff (Finset.subset_univ axes)]
+  rw [Finset.card_sdiff_of_subset (Finset.subset_univ axes)]
   simp
 
 theorem flower_and_section_counts (k : Axis) :
