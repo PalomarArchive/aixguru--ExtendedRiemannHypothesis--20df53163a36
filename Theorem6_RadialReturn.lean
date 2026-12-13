@@ -25,7 +25,8 @@ private theorem horizontal (q : ℂ) :
     HasDerivAt (fun t : ℝ => centeredXi (q+t)) (deriv centeredXi q) 0 := by
   have hadd : HasDerivAt (fun u : ℂ => q+u) 1 (0:ℂ) := (hasDerivAt_id _).const_add q
   have hc : HasDerivAt (fun u : ℂ => centeredXi (q+u)) (deriv centeredXi q) 0 := by
-    simpa using ((xi_analytic (q+0) (mem_univ _)).differentiableAt.hasDerivAt.comp 0 hadd)
+    simpa only [Function.comp_def, add_zero, mul_one] using
+      ((xi_analytic (q+0) (mem_univ _)).differentiableAt.hasDerivAt.comp 0 hadd)
   have hc' : HasDerivAt (fun u : ℂ => centeredXi (q+u)) (deriv centeredXi q) ((0:ℝ):ℂ) := by
     simpa using hc
   exact hc'.comp_ofReal
