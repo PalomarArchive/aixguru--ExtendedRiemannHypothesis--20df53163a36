@@ -104,6 +104,7 @@ jobs:
       - name: Build doc-gen4 output
         working-directory: docbuild
         env:
+          LEAN_NUM_THREADS: "2"
           MATHLIB_NO_CACHE_ON_UPDATE: "1"
           DISABLE_EQUATIONS: "1"
           DOCGEN_SRC: github
