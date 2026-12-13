@@ -109,8 +109,10 @@ theorem xi_outward_near_every_line_zero (p : Wells.XiHadamard.Zero) (hp : p.1.re
     ∃ r : ℝ, 0 < r ∧ ∀ x y : ℝ, |x| < r → |y-p.1.im| < r → x ≠ 0 →
       0 < x * contrast centeredXi (point x y) := by
   obtain ⟨B,hB,hb,hf⟩ := Wells.XiHadamard.local_factor p
-  apply outward_near_axis_zero hp (Wells.XiHadamard.mult_pos p) hB hb
-    (by simpa only [smul_eq_mul] using hf)
+  have hfactor : centeredXi =ᶠ[𝓝 p.1] fun z => (z - p.1) ^ Wells.XiHadamard.multiplicity p * B z := by
+    filter_upwards [hf] with z hz
+    simpa only [smul_eq_mul] using hz
+  apply outward_near_axis_zero hp (Wells.XiHadamard.mult_pos p) hB hb hfactor
   intro y
   let z := point 0 y
   have hz : Wells.SphericalObserver.mirror z = z := by

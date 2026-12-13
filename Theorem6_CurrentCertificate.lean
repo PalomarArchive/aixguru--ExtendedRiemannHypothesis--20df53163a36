@@ -105,7 +105,7 @@ theorem signed_current_error (N : ℕ) {s : ℂ} (hs : s ∈ strip) {A B : ℝ}
   apply mul_le_mul_of_nonneg_left _ (by norm_num)
   calc
     _ ≤ |(Hd*conj T).re| + |(Td*conj H).re| + |(Td*conj T).re| :=
-      (abs_add_le _ _).trans (add_le_add_right (abs_add_le _ _) _)
+      (abs_add_le _ _).trans (add_le_add (abs_add_le _ _) le_rfl)
     _ ≤ ‖Hd‖ * A + ‖H‖ * B + A * B := by
       have h₁ := (abs_real_product_le Hd T).trans (mul_le_mul_of_nonneg_left hA (norm_nonneg Hd))
       have h₂ := (abs_real_product_le Td H).trans (mul_le_mul_of_nonneg_right hB (norm_nonneg H))
@@ -161,7 +161,7 @@ theorem eventual_sign_certificate {s : ℂ} {r M : ℝ} (hr : 0 < r)
     have ht₂ := (((hder.norm.mul ha).add (hhead.norm.mul hb)).add (ha.mul hb)).const_mul (4:ℝ)
     simpa [orientedError] using ht₂.const_mul |s.re-1/2|
   have hcur : Tendsto (fun N : ℕ => outward (head N) s) atTop (𝓝 (outward total s)) := by
-    simpa only [outward,current,routeCurrent] using
+    simpa only [outward,current,routeCurrent,Function.comp_apply] using
       ((continuous_normSq.continuousAt.tendsto.comp (hhead.add hder)).sub
         (continuous_normSq.continuousAt.tendsto.comp (hhead.sub hder))).const_mul (s.re-1/2)
   constructor
@@ -207,7 +207,7 @@ theorem no_negative_certificate_implies_RH
     obtain ⟨r,hr,hdisc⟩ := strip_contains_disc hs
     obtain ⟨M,_,hM⟩ := compact_tail_majorant hdisc
     obtain ⟨N,hN⟩ := ((eventual_sign_certificate hr hdisc hM).2 hn).exists
-    exact hN.not_le (hcert a b ha hb hy r M hr hdisc hM N)
+    exact (not_le_of_gt hN) (hcert a b ha hb hy r M hr hdisc hM N)
   have hrate := Wells.FixedCompletion.fixed_completion_rational_sign_implies_rates ℚ hZ hsign
   apply xi_confinement_iff_RH.mp
   intro q hz
