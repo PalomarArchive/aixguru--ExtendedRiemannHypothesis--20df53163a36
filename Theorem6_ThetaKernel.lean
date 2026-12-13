@@ -107,8 +107,7 @@ theorem xiTheta_is_canonical_kernel (hprod : ClassicalXiProduct) {q : ℝ} (hq :
   funext p
   have he : (multiplicity p.1 : ℂ) * (2*(q:ℂ) / (divisorRate p+(q:ℂ)^2)) / (2*(q:ℂ)) =
       (multiplicity p.1 : ℂ) * (divisorRate p+(q:ℂ)^2)⁻¹ := by
-    field_simp [hq0, shiftedRate_ne_zero p q]
-    ring
+    field_simp [hq0, shiftedRate_ne_zero p q] <;> ring
   rw [he, ← Complex.ofReal_pow, ← Complex.re_ofReal_mul]
   norm_cast
 

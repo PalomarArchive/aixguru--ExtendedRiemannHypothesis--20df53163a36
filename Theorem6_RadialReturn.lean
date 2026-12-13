@@ -57,8 +57,7 @@ private theorem halves_on_line (z : ℂ) (hx : z.re = 0) (hn : (shares z).1 ≠ 
   have hne : e ≠ 0 := by intro h; simp [h] at hn
   have hhalf : e/(e+e) = 1/2 := by
     have hee : e+e ≠ 0 := by intro h; apply hne; linarith
-    field_simp [hee]
-    ring
+    field_simp [hee] <;> ring
   rw [hhalf]
 
 private theorem noncentral_zero (p : Zero) : p.1 ≠ 0 := by
@@ -172,8 +171,7 @@ theorem row_log_reflection (q : ℂ) :
   have hn : Real.log 2 ≠ 0 := (Real.log_pos (by norm_num : (1:ℝ)<2)).ne'
   rw [same_height_power, Wells.square_imaginary_part, row_signal_power, row_signal_power, neg_re,
     Real.log_rpow (by norm_num), Real.log_rpow (by norm_num)]
-  field_simp [hn]
-  ring
+  field_simp [hn] <;> ring
 
 /-- Identity (31a) using only the representative heights, multiplicities and
 the two first-row readings. It holds through every real height bound. -/

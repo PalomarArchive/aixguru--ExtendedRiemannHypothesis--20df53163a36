@@ -130,8 +130,7 @@ theorem rational_completion_eq_xi {s : ℂ} (hs : s ∈ strip) : completed ℚ r
     riemannZeta_def_of_ne_zero h₀]
   simp only [Int.natAbs_one,Nat.cast_one,one_cpow,pow_one,pow_zero,mul_one]
   have hg := Gammaℝ_ne_zero_of_re_pos hs.1
-  field_simp [hg]
-  ring
+  field_simp [hg] <;> ring
 
 theorem fixed_completion_same_zeros {Z : ℂ → ℂ} {s : ℂ} (hs : s ∈ strip) :
     completed K Z s = 0 ↔ Z s = 0 := by

@@ -90,8 +90,7 @@ theorem from_completed_pair (f g : ℂ) (h : f≠0 ∨ g≠0) :
     have hn := (normSq_pos.mpr hf).ne'
     simp [stateOf,hf,poles,mul_conj]
     apply congrArg (fun x : ℝ => vec x 0 0)
-    field_simp [hn]
-    ring
+    field_simp [hn] <;> ring
   · have h₁ : f+g = g*(f/g+1) := by field_simp
     have h₂ : f-g = g*(f/g-1) := by field_simp
     simp only [stateOf,hg,false_and,if_false]
@@ -164,8 +163,7 @@ theorem analytic_local_chart_of_factor {F B : ℂ → ℂ} {p : ℂ} {m : ℕ}
     refine ⟨fun z => a z/d z,Ha.div Hd hd,by simp [a],?_,?_⟩
     · convert ha.div hd' hd using 1
       simp only [id_eq,sub_self,zero_mul,one_mul,add_zero,zero_add,sub_zero,Nat.cast_succ]
-      field_simp [hb,show (n+1:ℂ)≠0 by exact_mod_cast Nat.succ_ne_zero n]
-      ring
+      field_simp [hb,show (n+1:ℂ)≠0 by exact_mod_cast Nat.succ_ne_zero n] <;> ring
     · filter_upwards [factored_values hB hf, hdn.eventually_ne hd] with z h hdz
       by_cases hz : z=p
       · subst z
@@ -353,8 +351,7 @@ theorem reflection_from_velocity (p : Zero) :
       observe (vec 0 1 0) (velocity p p.1) * observe (vec 0 0 1) (velocity p p.1) := by
   have hm : (multiplicity p:ℝ)≠0 := by exact_mod_cast (mult_pos p).ne'
   simp only [velocity,observe,dot_vec,pow_two,Complex.mul_im]
-  field_simp [hm]
-  ring
+  field_simp [hm] <;> ring
 
 /-- Vanishing longitudinal velocity at every actual zero is equivalent to RH. -/
 theorem longitudinal_stationarity_iff_RH :

@@ -27,8 +27,7 @@ theorem reflection_identity (p : Upper) :
     (p.1.1 ^ 2).im = (multiplicity p.1 : ℝ) * p.1.1.im * ‖p.1.1‖ * nu p := by
   have hm : (multiplicity p.1 : ℝ) ≠ 0 := by exact_mod_cast (mult_pos p.1).ne'
   rw [Wells.square_imaginary_part, nu, (unit_radial_contrast_rate p).deriv]
-  field_simp [hm, norm_ne p]
-  ring
+  field_simp [hm, norm_ne p] <;> ring
 
 theorem reflected_unit_rate (p : Upper) : nu (mirrorUpper p) = -nu p := by
   have h (q : Upper) : nu q = verticalSpeed q * (q.1.1.re / ‖q.1.1‖) := by

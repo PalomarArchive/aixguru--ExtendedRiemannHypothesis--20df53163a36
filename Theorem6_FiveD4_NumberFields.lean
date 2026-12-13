@@ -165,8 +165,7 @@ theorem reflection_from_five_rates {Z : ℂ → ℂ} (hZ : IsContinuation K Z) {
   by_cases h : center s = 0
   · simp [h]
   · rw [direction,if_neg h,div_ofReal_re]
-    field_simp [hm,norm_ne_zero_iff.mpr h]
-    ring
+    field_simp [hm,norm_ne_zero_iff.mpr h] <;> ring
 
 /-- The manuscript's factor 2 and its positive weights apply at every height. -/
 def reflectionEnergy (S : Finset ℂ) (w : ℂ → ℝ) : ℝ :=

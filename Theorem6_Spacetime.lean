@@ -231,8 +231,7 @@ theorem equal_height_speed_identity (p : Upper) :
   rw [radialSpeed, hd.deriv, norm_smul, Real.norm_eq_abs,
     abs_of_pos (one_div_pos.mpr hy), mul_pow, radial_speed_sq, Complex.normSq_apply,
     verticalSpeed, (vertical_time_motion p).2.1]
-  field_simp [hm, hy.ne']
-  ring
+  field_simp [hm, hy.ne'] <;> ring
 
 /-- The two speeds, recorded in height units at the same zero, recover the
 magnitude of the original centered horizontal displacement. -/
@@ -246,8 +245,7 @@ theorem horizontal_offset_from_speeds (p : Upper) :
       (2 * p.1.1.re / ((multiplicity p.1 : ℝ) * p.1.1.im)) ^ 2 := by linarith
   rw [hd, Real.sqrt_sq_eq_abs, abs_div, abs_of_pos hp, abs_mul,
     abs_of_pos (by norm_num : (0 : ℝ) < 2), verticalSpeed, (vertical_time_motion p).2.1]
-  field_simp [hm.ne', p.2.ne']
-  ring
+  field_simp [hm.ne', p.2.ne'] <;> ring
 
 theorem speeds_agree_iff_centered (p : Upper) :
     radialSpeed p = verticalSpeed p ↔ p.1.1.re = 0 := by

@@ -98,7 +98,9 @@ theorem factored_values {F B : ℂ → ℂ} {p : ℂ} {n : ℕ}
   · rw [hz, pow_succ, mul_assoc]
   · rw [hd]
     have hsub : HasDerivAt (fun w : ℂ => w-p) 1 z := (hasDerivAt_id z).sub_const p
-    rw [((hsub.pow (n+1)).mul ha.differentiableAt.hasDerivAt).deriv]
+    have hder := (hsub.pow (n+1)).mul ha.differentiableAt.hasDerivAt
+    change HasDerivAt (fun w : ℂ => (w-p)^(n+1) * B w) _ z at hder
+    rw [hder.deriv]
     simp only [Nat.cast_add, Nat.cast_one, Nat.add_sub_cancel, mul_one, pow_succ]
     ring
 
@@ -163,8 +165,10 @@ theorem directional_imbalance {F B : ℂ → ℂ} {p : ℂ} {n : ℕ}
   let a (h : ℝ) := (z h-p)*B (z h)
   let b (h : ℝ) := (n+1 : ℂ)*B (z h) + (z h-p)*deriv B (z h)
   have hz : Tendsto z (𝓝 0) (𝓝 p) := by
-    simpa [z] using ((continuous_const.add (continuous_ofReal.mul continuous_const) :
-      Continuous (fun h : ℝ => p+(h:ℂ)*v)).tendsto 0)
+    have h : Continuous z := by
+      unfold z
+      fun_prop
+    simpa only [z, ofReal_zero, zero_mul, add_zero] using h.tendsto 0
   have hu : Tendsto (fun h => z h-p) (𝓝 0) (𝓝 0) := by simpa using hz.sub_const p
   have hval := hB.continuousAt.tendsto.comp hz
   have hder := hB.deriv.continuousAt.tendsto.comp hz
@@ -186,8 +190,7 @@ theorem directional_imbalance {F B : ℂ → ℂ} {p : ℂ} {n : ℕ}
     rw [show v*B p*((↑(n+1 : ℝ) : ℂ)*conj (B p)) =
       ((↑(n+1 : ℝ) : ℂ) * (normSq (B p) : ℂ))*v by rw [← mul_conj]; ring]
     rw [mul_assoc, re_ofReal_mul, re_ofReal_mul, normSq_mul, normSq_ofReal, map_zero, zero_add]
-    field_simp [hmR, (normSq_pos.mpr hb).ne']
-    ring
+    field_simp [hmR, (normSq_pos.mpr hb).ne'] <;> ring
   rw [evaluation] at hquot
   apply (hquot.mono_left nhdsWithin_le_nhds).congr'
   filter_upwards [(hz.eventually (factored_values hB hf)).filter_mono nhdsWithin_le_nhds,

@@ -193,8 +193,7 @@ theorem reflection_energy_from_address (T b : ℝ) :
   have hW : weight q = (multiplicity p:ℝ) := by rw [weight,dif_pos ((mem_representatives q T).mp hq).1]
   rw [hW,show radialSpeed b q = -8*q.re/(Real.pi*(multiplicity p:ℝ)) from radial_speed_at_zero p b]
   have hm : (multiplicity p:ℝ)≠0 := by exact_mod_cast (mult_pos p).ne'
-  field_simp [Real.pi_ne_zero,hm]
-  ring
+  field_simp [Real.pi_ne_zero,hm] <;> ring
 
 theorem stationary_address_iff_RH (b : ℝ) :
     (∀ p : Zero, radialSpeed b p.1=0) ↔ RiemannHypothesis := by
@@ -224,8 +223,7 @@ theorem radial_speed_from_pascal (p : Zero) (b : ℝ) :
       Real.log_rpow (by norm_num : (0:ℝ)<2), Real.log_rpow (by norm_num : (0:ℝ)<2)]
   have hlog : Real.log 2≠0 := (Real.log_pos (by norm_num : (1:ℝ)<2)).ne'
   have hm : (multiplicity p:ℝ)≠0 := by exact_mod_cast (mult_pos p).ne'
-  field_simp [Real.pi_ne_zero,hlog,hm]
-  ring
+  field_simp [Real.pi_ne_zero,hlog,hm] <;> ring
 
 /-- On both sides of every zero the opposed displays approach their central
 addresses from opposite sides. The sampling height is fixed in this test. -/

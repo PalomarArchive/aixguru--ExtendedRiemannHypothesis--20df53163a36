@@ -207,8 +207,7 @@ theorem subset_fraction {S : Finset (Fin 8 × Fin 8)} (h : S ⊆ approaches) :
   have he : (∑ edge ∈ S, approachArc edge)=∑ _edge ∈ S, Real.pi/4 :=
     Finset.sum_congr rfl (fun _ he => incoming_arc (h he))
   rw [turnFraction,he,Finset.sum_const,nsmul_eq_mul]
-  field_simp [Real.pi_ne_zero]
-  ring
+  field_simp [Real.pi_ne_zero] <;> ring
 
 theorem one_of_eight {edge : Fin 8 × Fin 8} (h : edge ∈ approaches) :
     turnFraction {edge}=1/8 := by
@@ -273,8 +272,7 @@ theorem display_difference (k : ℝ) :
       sq_abs,sq_abs]
     linarith
   rw [←e,pow_two]
-  field_simp
-  ring
+  field_simp <;> ring
 
 theorem balance_iff_even_phase (k : ℝ) :
     |(signedDisplay k).1| = |(signedDisplay k).2| ↔ ∃ m : ℤ, k=2*(m:ℝ) := by

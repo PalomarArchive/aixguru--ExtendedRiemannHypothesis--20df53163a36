@@ -67,8 +67,7 @@ theorem outward_from_shares (F : ℂ → ℂ) (s : ℂ) :
   by_cases h : 0 < a+b
   · rw [contrast,phase_shares_are_energy_ratios _ _ h]
     change _ = _ * (a+b) * (a/(a+b)-b/(a+b))
-    field_simp [h.ne']
-    ring
+    field_simp [h.ne'] <;> ring
   · have haz : a = 0 := by linarith
     have hbz : b = 0 := by linarith
     simp [haz,hbz]

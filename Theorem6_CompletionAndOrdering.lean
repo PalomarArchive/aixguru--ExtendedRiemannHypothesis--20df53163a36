@@ -57,16 +57,14 @@ theorem rescaled_log_derivative {F : ℂ → ℂ} {s : ℂ} (hF : Differentiable
     deriv (rescaled c F) s / rescaled c F s = deriv F s / F s + (2:ℂ) * (c:ℂ) * (s-1/2) := by
   rw [rescaled,(show rescaled c F = fun u => multiplier c u * F u from rfl),
     ((multiplier_derivative c s).mul hF.hasDerivAt).deriv]
-  field_simp [multiplier_ne_zero c s,hne]
-  ring
+  field_simp [multiplier_ne_zero c s,hne] <;> ring
 
 def currentPerAmplitude (F : ℂ → ℂ) (s : ℂ) : ℝ := outward F s / (4 * normSq (F s))
 
 private theorem currentPerAmplitude_eq {F : ℂ → ℂ} {s : ℂ} (hne : F s ≠ 0) :
     currentPerAmplitude F s = (s.re-1/2) * (deriv F s / F s).re := by
   rw [currentPerAmplitude,outward,current,current_from_log_derivative _ _ hne]
-  field_simp [(normSq_pos.mpr hne).ne']
-  ring
+  field_simp [(normSq_pos.mpr hne).ne'] <;> ring
 
 /-- At every nonzero input the normalized current gains 2c times the squared
 horizontal displacement. This is an exact identity for the full function. -/

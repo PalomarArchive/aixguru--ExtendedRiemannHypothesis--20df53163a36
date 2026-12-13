@@ -119,8 +119,7 @@ private theorem point_sum (s : ℂ) (N : ℕ) {t : ℝ} (ht : 0<t) :
     rw [hbase, inv_div]
     unfold tailKernel f; push_cast
     change (t:ℂ)^(s-1) * ((d t : ℂ)/(1+d t) * z^N) = _
-    field_simp [hd]
-    ring
+    field_simp [hd] <;> ring
 
 /-- The infinite tail after N rows, with the geometric factor retained. -/
 theorem hasse_tail (N : ℕ) {s : ℂ} (hs : 0<s.re) :
@@ -203,8 +202,7 @@ private lemma zeta_mellin_right {s : ℂ} (hs : 1<s.re) :
     unfold f
     push_cast
     change u/(1+u) = _
-    field_simp [hne,hpos]
-    ring
+    field_simp [hne,hpos] <;> ring
   have hσ : Summable (fun n : ℕ => 1/((n:ℝ)+1)^s.re) := by
     simpa only [Nat.cast_add,Nat.cast_one] using
       (summable_nat_add_iff 1).mpr (Real.summable_one_div_nat_rpow.mpr hs)
