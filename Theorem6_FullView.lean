@@ -161,8 +161,11 @@ theorem analytic_local_chart_of_factor {F B : ℂ → ℂ} {p : ℂ} {m : ℕ}
     have Ha : AnalyticAt ℂ a p := Hsub.mul hB
     have Hd : AnalyticAt ℂ d p := (analyticAt_const.mul hB).add (Hsub.mul hB.deriv)
     refine ⟨fun z => a z/d z,Ha.div Hd hd,by simp [a],?_,?_⟩
-    · convert ha.div hd' hd using 1
-      simp only [id_eq,sub_self,zero_mul,one_mul,add_zero,zero_add,sub_zero,Nat.cast_succ]
+    · have hquot := ha.div hd' hd
+      change HasDerivAt (fun z => a z / d z) _ p at hquot
+      convert hquot using 1
+      simp only [Pi.add_apply, Pi.mul_apply, id_eq,sub_self,zero_mul,one_mul,
+        add_zero,zero_add,sub_zero,Nat.cast_succ]
       field_simp [hb,show (n+1:ℂ)≠0 by exact_mod_cast Nat.succ_ne_zero n] <;> ring
     · filter_upwards [factored_values hB hf, hdn.eventually_ne hd] with z h hdz
       by_cases hz : z=p
@@ -190,8 +193,9 @@ private theorem chart_trace {w : ℝ → ℂ} {d : ℂ} (hw : HasDerivAt w d 0) 
   change HasDerivAt (fun t => (w t).re) d.re 0 at hr
   change HasDerivAt (fun t => (w t).im) d.im 0 at hi
   have hn : HasDerivAt (fun t => normSq (w t)) 0 0 := by
-    simpa only [normSq_apply,hw0,zero_re,zero_im,zero_mul,mul_zero,add_zero] using
-      ((hr.mul hr).add (hi.mul hi))
+    have h := (hr.mul hr).add (hi.mul hi)
+    change HasDerivAt (fun t => (w t).re * (w t).re + (w t).im * (w t).im) _ 0 at h
+    simpa only [normSq_apply,hw0,zero_re,zero_im,zero_mul,mul_zero,add_zero] using h
   have den := hn.const_add 1
   have hden : 1+normSq (w 0)≠0 := by simp [hw0]
   have H := ((((hn.sub_const 1).div den hden).const_mul a).add
@@ -246,7 +250,7 @@ theorem radial_speed_sq (p : Zero) :
 theorem radial_speed_nonzero (p : Zero) : velocity p p.1≠0 := by
   have hp : p.1 ≠ 0 := by
     intro h; exact Wells.XiReflection.centeredXi_real_ne_zero 0 (by simpa [h] using p.2)
-  have hm : (0:ℝ)<multiplicity p := by exact_mod_cast mult_pos p
+  have hm : (0:ℝ) < multiplicity p := by exact_mod_cast mult_pos p
   have hpos : 0<4*normSq p.1/(multiplicity p:ℝ)^2 := by have := normSq_pos.mpr hp; positivity
   intro he
   rw [←radial_speed_sq,he,norm_zero] at hpos
