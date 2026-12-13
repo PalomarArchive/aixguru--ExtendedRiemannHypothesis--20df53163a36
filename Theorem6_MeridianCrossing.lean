@@ -25,21 +25,26 @@ theorem opposite_views (θ : ℝ) :
 theorem angular_velocity :
     HasDerivAt (fun θ => xy (arc θ)) (0,0) 0 ∧
     HasDerivAt (fun θ => arc θ 2) 1 0 ∧ HasDerivAt (fun θ : ℝ => arc (-θ) 2) (-1) 0 := by
-  have hc : HasDerivAt (fun θ : ℝ => -Real.cos θ) 0 0 := by simpa using (Real.hasDerivAt_cos 0).neg
+  have hc : HasDerivAt (fun θ : ℝ => -Real.cos θ) 0 0 := by
+    have hd := (Real.hasDerivAt_cos 0).neg
+    change HasDerivAt (fun θ : ℝ => -Real.cos θ) _ 0 at hd
+    simpa using hd
   have hs : HasDerivAt Real.sin 1 0 := by simpa using Real.hasDerivAt_sin 0
   refine ⟨hc.prodMk (hasDerivAt_const (0:ℝ) (0:ℝ)),hs,?_⟩
   change HasDerivAt (fun θ : ℝ => Real.sin (-θ)) (-1) 0
-  simpa only [Real.sin_neg] using hs.neg
+  have hd := hs.neg
+  change HasDerivAt (fun θ : ℝ => -Real.sin θ) (-1) 0 at hd
+  simpa only [Real.sin_neg] using hd
 
 theorem signed_crossing (θ : ℝ) (hl : -Real.pi<θ) (hu : θ<Real.pi) :
     (0<arc θ 2 ↔ 0<θ) ∧ (arc θ 2<0 ↔ θ<0) := by
   change (0<Real.sin θ ↔ 0<θ) ∧ (Real.sin θ<0 ↔ θ<0)
   rcases lt_trichotomy θ 0 with hn|hz|hp
   · have hs : Real.sin θ<0 := Real.sin_neg_of_neg_of_neg_pi_lt hn hl
-    simp [hs,hn,hs.not_lt,hn.not_lt]
+    simp [hs, hn, not_lt_of_ge (le_of_lt hs), not_lt_of_ge (le_of_lt hn)]
   · simp [hz]
   · have hs := Real.sin_pos_of_pos_of_lt_pi hp hu
-    simp [hs,hp,hs.not_lt,hp.not_lt]
+    simp [hs, hp, not_lt_of_ge (le_of_lt hs), not_lt_of_ge (le_of_lt hp)]
 
 /-- The third component of the completed sphere is the paper's normalized
 phase difference, including its reduced value at a multiple zero. -/
@@ -65,11 +70,11 @@ theorem angular_lift (p : Zero) :
   have ht : HasDerivAt (fun θ : ℝ => Real.tan (u θ)) (1/2) 0 := by
     have hd : HasDerivAt Real.tan 1 (u 0) := by
       simpa [u] using Real.hasDerivAt_tan (x := 0) (by simp)
-    simpa using hd.comp 0 hu
+    simpa only [Function.comp_def, one_mul] using hd.comp 0 hu
   refine ⟨fun θ => f (Real.tan (u θ)),by simpa [u] using hf,?_,?_⟩
   · have hd : HasDerivAt f (multiplicity p:ℂ) (Real.tan (u 0)) := by simpa [u] using hdf
-    convert hd.scomp 0 ht using 1
-    simp [div_eq_mul_inv,Algebra.smul_def,mul_comm]
+    convert hd.scomp 0 ht using 1 <;>
+      first | rfl | simp [Function.comp_def, div_eq_mul_inv, Algebra.smul_def, mul_comm]
   · have hlim : Tendsto (fun θ => Real.tan (u θ)) (𝓝 0) (𝓝 0) := by
       simpa [u] using ht.continuousAt.tendsto
     have hcos : ContinuousAt (fun θ => Real.cos (u θ)) 0 := Real.continuous_cos.continuousAt.comp hu.continuousAt
