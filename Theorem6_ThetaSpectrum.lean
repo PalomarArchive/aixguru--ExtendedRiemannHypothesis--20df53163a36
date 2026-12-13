@@ -157,11 +157,11 @@ private theorem trace_monomial {ι : Type*} [Countable ι] {w : ι → ℝ} {r :
     constructor
     · refine aestronglyMeasurable_of_tendsto_ae (atTop : Filter (Finset ι))
         (fun s => s.aestronglyMeasurable_sum fun i _ => (hi i).aestronglyMeasurable) ?_
-       apply ae_restrict_of_forall_mem measurableSet_Ioi
-       intro x hx
-       have h : Tendsto (fun s : Finset ι => ∑ i ∈ s, f i x) atTop (𝓝 (∑' i, f i x)) :=
-         (hs x hx).of_norm.hasSum
-       simpa only [Finset.sum_apply] using h
+      apply ae_restrict_of_forall_mem measurableSet_Ioi
+      intro x hx
+      have h : Tendsto (fun s : Finset ι => ∑ i ∈ s, f i x) atTop (𝓝 (∑' i, f i x)) :=
+        (hs x hx).of_norm.hasSum
+      simpa only [Finset.sum_apply] using h
     · rw [hasFiniteIntegral_iff_enorm]
       calc
         (∫⁻ x in Ioi 0, ‖∑' i, f i x‖ₑ) ≤ ∫⁻ x in Ioi 0, ∑' i, ‖f i x‖ₑ := by

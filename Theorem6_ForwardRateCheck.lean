@@ -98,7 +98,9 @@ theorem phase_share_rates {Z : ℂ → ℂ} (hZ : IsContinuation K Z) {s : ℂ}
   simp only [zero_mul,one_mul,zero_add] at hc
   dsimp only
   convert ((hc.const_add 1).div_const 2).prodMk ((hc.const_sub 1).div_const 2) using 1
-  apply Prod.ext <;> dsimp only <;> ring
+  all_goals first
+    | (funext t; rfl)
+    | (apply Prod.ext <;> ring)
 
 theorem same_zero_directional_rates {Z : ℂ → ℂ} (hZ : IsContinuation K Z) {s : ℂ}
     (hs : s ≠ 1) (hz : Z s = 0) (v : ℂ) :
