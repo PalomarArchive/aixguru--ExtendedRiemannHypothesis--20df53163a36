@@ -101,7 +101,8 @@ theorem factored_values {F B : ℂ → ℂ} {p : ℂ} {n : ℕ}
     have hder := (hsub.pow (n+1)).mul ha.differentiableAt.hasDerivAt
     change HasDerivAt (fun w : ℂ => (w-p)^(n+1) * B w) _ z at hder
     rw [hder.deriv]
-    simp only [Nat.cast_add, Nat.cast_one, Nat.add_sub_cancel, mul_one, pow_succ]
+    simp only [Nat.cast_add, Nat.cast_one, Nat.add_sub_cancel, mul_one,
+      Pi.pow_apply, Pi.mul_apply, pow_succ]
     ring
 
 private theorem shares_scale (k a b : ℂ) (hk : k ≠ 0) :
