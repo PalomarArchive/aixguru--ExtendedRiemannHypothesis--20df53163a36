@@ -384,7 +384,7 @@ private theorem bounded_degree_residual_of_nonreal_atom {ι : Type*} {w : ι →
     calc
       _ ≤ ‖((u.re-k*b.re : ℝ) : ℂ)‖ + ‖(k:ℂ)*z‖ := norm_add_le _ _
       _ = ‖u.re-k*b.re‖ + ‖k‖ * ‖z‖ := by simp only [norm_mul, Complex.norm_real]
-      _ ≤ _ := add_le_add_left (by simpa using mul_le_mul_of_nonneg_left hz (norm_nonneg k)) _
+      _ ≤ _ := add_le_add le_rfl (by simpa only [mul_one] using mul_le_mul_of_nonneg_left hz (norm_nonneg k))
   have hB (z : ℂ) (hz : ‖z‖ ≤ 1) : ‖evaluate z H‖ ≤ B := by
     change ‖evaluate z (G*L)‖ ≤ (4:ℝ)^s.card * (‖u.re-k*b.re‖+‖k‖)
     rw [map_mul, norm_mul]
@@ -403,14 +403,19 @@ private theorem bounded_degree_residual_of_nonreal_atom {ι : Type*} {w : ι →
       _ ≤ ∑ i ∈ s, (2:ℕ) := Finset.sum_le_sum (fun i _ => hmirror i)
       _ = _ := by simp [Nat.mul_comm]
   have hLdeg : L.natDegree ≤ 1 := by
-    unfold L
+    change (C (u.re-k*b.re) + C k * X : ℝ[X]).natDegree ≤ 1
     apply natDegree_add_le_of_degree_le
-    · simp
+    · change (C (u.re-k*b.re) : ℝ[X]).natDegree ≤ 1
+      simp only [natDegree_C]
+      omega
     · exact (natDegree_C_mul_le _ _).trans (by simp)
   have hDdeg : (dampingPolynomial b).natDegree ≤ 2 := by
     unfold dampingPolynomial
-    have hdiff : (C (2*b.re) - (X : ℝ[X])).natDegree ≤ 1 :=
-      (natDegree_sub_le _ _).trans (by simp)
+    have hdiff : (C (2*b.re) - (X : ℝ[X])).natDegree ≤ 1 := by
+      apply (natDegree_sub_le _ _).trans
+      change max (C (2*b.re) : ℝ[X]).natDegree (X : ℝ[X]).natDegree ≤ 1
+      simp only [natDegree_C, natDegree_X]
+      omega
     calc
       _ ≤ ((X : ℝ[X]) * (C (2*b.re) - X)).natDegree := natDegree_mul_C_le _ _
       _ ≤ (X : ℝ[X]).natDegree + (C (2*b.re) - (X : ℝ[X])).natDegree := natDegree_mul_le
@@ -457,13 +462,13 @@ private theorem bounded_degree_residual_of_nonreal_atom {ι : Type*} {w : ι →
   refine ⟨P n, fun h => I_ne_zero (by simpa [h] using (hP n).symm), hPdeg n, ?_⟩
   have hk : Summable (fun i : ι => if i = j then -w j else 0) := hasSum_ite_eq _ _ |>.summable
   calc
-    _ ≤ ∑' i, (if i = j then -w j else 0) + δ n * (w i * ‖a i‖^2) :=
+    _ ≤ ∑' i, ((if i = j then -w j else 0) + δ n * (w i * ‖a i‖^2)) :=
       Summable.tsum_le_tsum (hpoint n) (spectralTerm_summable hw0 ha hs _)
         (hk.add (hs.mul_left (δ n)))
     _ = -w j + δ n * (∑' i, w i * ‖a i‖^2) := by
       rw [hk.tsum_add (hs.mul_left (δ n)), tsum_ite_eq, Summable.tsum_mul_left _ hs]
     _ ≤ -w j + δ n * T :=
-      add_le_add_left (mul_le_mul_of_nonneg_left hT (sq_nonneg _)) _
+      add_le_add le_rfl (mul_le_mul_of_nonneg_left hT (show 0 ≤ δ n from sq_nonneg _))
 
 /-- A simple closed-form damping budget. The geometric bound is much sharper,
 but the reciprocal linear estimate also gives a direct natural-ceiling bound. -/
@@ -473,7 +478,7 @@ private theorem damping_sq_times_nat (n : ℕ) :
   | zero => norm_num
   | succ n ih =>
     have h : (81/256:ℝ)*((n:ℝ)+2) ≤ (n:ℝ)+1 := by
-      linarith [Nat.cast_nonneg (R := ℝ) n]
+      linarith [show (0:ℝ) ≤ (n:ℝ) by positivity]
     calc
       _ = ((9/16:ℝ)^n)^2 * ((81/256:ℝ)*((n:ℝ)+2)) := by
         rw [pow_succ, Nat.cast_succ]
